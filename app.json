@@ -28,7 +28,10 @@
           "UIInterfaceOrientationLandscapeRight"
         ]
       },
-      "buildNumber": "45"
+      "buildNumber": "45",
+      "entitlements": {
+        "com.apple.developer.declared-age-range": true
+      }
     },
     "android": {
       "package": "com.kingfishbets.app",

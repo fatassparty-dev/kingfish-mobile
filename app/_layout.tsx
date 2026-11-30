@@ -6,6 +6,7 @@ import { colors } from '@/lib/theme'
 import { AuthProvider } from '@/lib/auth'
 import { Sentry } from '@/lib/sentry'
 import { AppControlGate } from '@/components/AppControlGate'
+import { AgeGate } from '@/components/AgeGate'
 
 function RootLayout() {
   const [queryClient] = useState(() => new QueryClient())
@@ -14,6 +15,7 @@ function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <AppControlGate>
+          <AgeGate>
           <StatusBar style="light" />
           <Stack
           screenOptions={{
@@ -37,6 +39,7 @@ function RootLayout() {
           <Stack.Screen name="game-factors" />
           <Stack.Screen name="nfl-daily-intel" />
           </Stack>
+          </AgeGate>
         </AppControlGate>
       </AuthProvider>
     </QueryClientProvider>

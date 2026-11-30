@@ -24,6 +24,22 @@ data* it didn't know about before.
 
 ## 🔵 Next build (after 1.1.4) — NOT YET BUILT (Brian: hold until there's enough for a release)
 
+- **[2026-11-30] CODED: 18+ age check from the app store (California AB 1043 +
+  Alabama HB 161, both start 2027-01-01). MUST ship before Jan 1, 2027.**
+  - **What the reviewer sees:** on first launch, iPhone (iOS 26+) shows Apple's "share your age range" sheet; Android asks Google Play's Age Signals API (no prompt). If the store says
+    the user is under 18, a full-screen "KingFish Bets is for adults 18+"
+    page replaces the app. 18+, declined, or no answer = app opens as normal.
+  - **How:** `expo-age-range` (~0.2.1, SDK 54's bundled version), new
+    `lib/ageGate.ts` + `components/AgeGate.tsx`, wrapped inside
+    `AppControlGate` in `app/_layout.tsx`. Verdict cached on device only
+    (12 months; under-18 re-checks after 30 days); nothing about age is sent
+    to our server. Tests: `tests/ageGate.test.mjs`.
+  - **Build checklist (native change):** `pod install` in `ios/` (new native
+    module). Entitlement `com.apple.developer.declared-age-range` added to
+    `app.json` AND the gitignored `ios/KingFishBets/KingFishBets.entitlements`; confirm the
+    Declared Age Range capability is on for the App ID when signing. Test on
+    a real iOS 26 device (simulators may not prompt); Android: test with `setFakeAgeSignals` needs a newer module, so check a debug build with a supervised test account if possible.
+
 - **[2026-11-24] CODED: "100% Hit Rate — All Sports" renamed "100% Hit Rate — NFL & MLB".**
   - **What the reviewer sees:** Cheat Sheets + Help show the new name; the
     sheet now lists under the NFL filter instead of every sport.
