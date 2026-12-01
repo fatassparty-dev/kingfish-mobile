@@ -24,6 +24,21 @@ data* it didn't know about before.
 
 ## 🔵 Next build (after 1.1.4) — NOT YET BUILT (Brian: hold until there's enough for a release)
 
+- **[2026-12-01] CODED: UFC tab on the dashboard.**
+  - **What the reviewer sees:** a new "UFC" sport tab (when turned on in HQ):
+    every fight on the next cards grouped by event, main event first, with
+    weight class + scheduled rounds, each fighter's record, best moneyline and
+    total rounds across the user's books (tap a price = every book), and an
+    Expand button for the tale of the tape (KO/Sub records, height, reach, age,
+    stance, last 3 fights). Premium; signed-in free users see a preview.
+  - **Why:** UFC is the biggest sport the odds feed carries that KingFish didn't
+    show. Odds only: no KingFish pick (there is no fight model).
+  - **Server:** GET /api/ufc-odds (web, live since 2026-12-01) does the ESPN join;
+    /api/mobile-config now sends dashboard_tab_ufc + dashboard_ufc. Both default
+    OFF, so the tab stays hidden until both HQ switches are on.
+  - Files: components/dashboard/UfcBoard.tsx, lib/ufcBoard.ts (+ tests),
+    app/(tabs)/index.tsx, types, featureFlags, mobileConfig, sportPrefs.
+
 - **[2026-11-30] CODED: Paywall offers now come only from the stores (Android
   reads Google Play's live offer).**
   - **What the reviewer sees:** Android paywall shows whatever offer Play

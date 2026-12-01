@@ -1,4 +1,4 @@
-export type Sport = 'MLB' | 'NBA' | 'NFL' | 'NHL' | 'WNBA' | 'KBO' | 'NCAAB' | 'NCAAW' | 'NCAAF' | 'SOCCER'
+export type Sport = 'MLB' | 'NBA' | 'NFL' | 'NHL' | 'WNBA' | 'KBO' | 'NCAAB' | 'NCAAW' | 'NCAAF' | 'SOCCER' | 'UFC'
 
 export interface UserProfile {
   user_id: string

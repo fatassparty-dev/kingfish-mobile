@@ -10,6 +10,7 @@ export type FeatureFlagKey =
   | 'dashboard_ncaaw'
   | 'dashboard_ncaaf'
   | 'dashboard_soccer'
+  | 'dashboard_ufc'
   | 'fantasy_hub'
   | 'nfl_props'
   | 'mobile_paywall'
@@ -29,6 +30,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   dashboard_ncaaw: false,
   dashboard_ncaaf: false,
   dashboard_soccer: false,
+  dashboard_ufc: false,
   fantasy_hub: true,
   nfl_props: false,
   mobile_paywall: true,

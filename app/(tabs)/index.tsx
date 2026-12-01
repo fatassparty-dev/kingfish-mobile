@@ -7,6 +7,7 @@ import { Card } from '@/components/Card'
 import { GamePropsTable, gameMarkets } from '@/components/dashboard/GamePropsTable'
 import { KboScoreboard, type KboScoreGame } from '@/components/dashboard/KboScoreboard'
 import { MLBPropsTable } from '@/components/dashboard/MLBPropsTable'
+import { UfcBoard } from '@/components/dashboard/UfcBoard'
 import { PropsList } from '@/components/dashboard/PropCard'
 import { Screen } from '@/components/Screen'
 import { AppText } from '@/components/Text'
@@ -517,6 +518,15 @@ const SPORTS: Array<{
     description: 'Soccer lines, league context, and team form.',
     inactiveTitle: 'Soccer Markets Unavailable',
     inactiveDescription: 'Supported soccer game lines appear when US sportsbooks have active markets for the selected leagues.',
+  },
+  {
+    key: 'UFC',
+    flag: 'dashboard_ufc',
+    visibilityFlag: 'dashboard_tab_ufc',
+    status: 'Markets',
+    description: 'Every fight on the next cards: best moneyline, total rounds, and the tale of the tape.',
+    inactiveTitle: 'UFC Odds Unavailable',
+    inactiveDescription: 'UFC fight odds appear when your books post the next card.',
   },
 ]
 
@@ -1398,6 +1408,8 @@ export default function DashboardScreen() {
         ? ['props', 'lines', 'matchups', 'league']
         : sportKey === 'SOCCER'
           ? ['lines', 'matchups', 'league']
+        : sportKey === 'UFC'
+          ? ['lines'] // one board: every fight's odds + tale of the tape
         : sportKey === 'KBO'
           ? ['lines', 'props'] // KBO's "props" tab is a Team/League board (labeled "League View"); Game Props leads
           : ['props', 'lines']
@@ -1430,10 +1442,12 @@ export default function DashboardScreen() {
     : item === 'matchups'
       ? 'Matchups'
     : item === 'lines'
-      ? 'Game Props'
+      ? sport === 'UFC' ? 'Fights' : 'Game Props'
     : secondaryViewLabel
   const canFetchWorldCupTournament = isSelectedSportActive && isWorldCupSoccer && view === 'league' && canViewLines && !linesMaintenance
-  const canFetchLines = isSelectedSportActive && viewVisible && view === 'lines' && (canViewLines || canPreviewLines) && !linesMaintenance
+  // UFC has its own board (UfcBoard fetches /api/ufc-odds itself), not the game-lines list.
+  const canFetchLines = sport !== 'UFC' && isSelectedSportActive && viewVisible && view === 'lines' && (canViewLines || canPreviewLines) && !linesMaintenance
+  const showUfcBoard = sport === 'UFC' && isSelectedSportActive && viewVisible && view === 'lines' && (canViewLines || canPreviewLines) && !linesMaintenance
   const canFetchMatchups = isSelectedSportActive && viewVisible && view === 'matchups' && canViewMatchups && !matchupsMaintenance
   const canFetchProps = isSelectedSportActive && viewVisible && view === 'props' && (canViewProps || canPreviewProps) && !propsMaintenance && !isCollegeSport(sport) && hasLiveProps(sport)
 
@@ -2646,10 +2660,11 @@ export default function DashboardScreen() {
       {isSelectedSportActive && view === 'lines' && !canViewLines && !canPreviewLines && (
         <View style={styles.liveSection}>
           <Card>
-            <AppText variant="title" style={styles.cardTitle}>Unlock Game Props</AppText>
+            <AppText variant="title" style={styles.cardTitle}>{sport === 'UFC' ? 'Unlock UFC Fights' : 'Unlock Game Props'}</AppText>
             <AppText variant="muted">
-              Live moneylines, spreads, totals, best available prices, and KingFish matchup context
-              are part of KingFish Bets Pro.
+              {sport === 'UFC'
+                ? 'Every fight on the next cards, the best moneyline and total rounds across your books, and each fighter\'s tale of the tape are part of KingFish Bets Pro.'
+                : 'Live moneylines, spreads, totals, best available prices, and KingFish matchup context are part of KingFish Bets Pro.'}
             </AppText>
             <View style={styles.upgradeAction}>
               <Button onPress={() => router.push('/modals/paywall')}>Get Access</Button>
@@ -2665,6 +2680,16 @@ export default function DashboardScreen() {
             <AppText variant="title" style={styles.cardTitle}>Game Props Paused</AppText>
             <AppText variant="muted">This board is temporarily paused while KingFish refreshes the market data.</AppText>
           </Card>
+        </View>
+      )}
+
+      {showUfcBoard && (
+        <View style={styles.liveSection}>
+          <UfcBoard
+            preview={!canViewLines}
+            userState={profile?.state}
+            sportsbookPreferences={profile?.sportsbook_preferences}
+          />
         </View>
       )}
 

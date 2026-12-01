@@ -97,7 +97,7 @@ export const DEFAULT_MOBILE_CONFIG: MobileConfig = {
       body: 'We are updating live data. Please check back shortly.',
     },
   },
-  dashboard_sport_order: ['MLB', 'NFL', 'NBA', 'NHL', 'WNBA', 'KBO', 'NCAAB', 'NCAAW', 'NCAAF', 'Soccer'],
+  dashboard_sport_order: ['MLB', 'NFL', 'NBA', 'NHL', 'WNBA', 'KBO', 'NCAAB', 'NCAAW', 'NCAAF', 'Soccer', 'UFC'],
   home_tiles: [
     {
       key: 'top-leans',
@@ -165,6 +165,7 @@ export const DEFAULT_MOBILE_CONFIG: MobileConfig = {
     dashboard_tab_ncaaw: true,
     dashboard_tab_ncaaf: true,
     dashboard_tab_soccer: true,
+    dashboard_tab_ufc: false,
     dashboard_mlb: true,
     dashboard_nba: true,
     dashboard_nhl: true,
@@ -174,6 +175,7 @@ export const DEFAULT_MOBILE_CONFIG: MobileConfig = {
     dashboard_ncaaw: false,
     dashboard_ncaaf: false,
     dashboard_soccer: false,
+    dashboard_ufc: false,
     mlb_tab_league: true,
     mlb_tab_matchups: true,
     mlb_tab_lines: true,
