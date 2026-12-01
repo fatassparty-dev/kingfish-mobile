@@ -24,6 +24,21 @@ data* it didn't know about before.
 
 ## 🔵 Next build (after 1.1.4) — NOT YET BUILT (Brian: hold until there's enough for a release)
 
+- **[2026-11-30] CODED: Paywall offers now come only from the stores (Android
+  reads Google Play's live offer).**
+  - **What the reviewer sees:** Android paywall shows whatever offer Play
+    Console has for that account (3 days free + $0.99 first month today; plain
+    $4.99/mo once it ends). iPhone paywall no longer shows a built-in
+    "$0.99 first month" while prices load or if they fail; only Apple's live
+    intro price does.
+  - **Why:** the $0.99 first-month offer ends once these builds are approved, keeping the 3-day trial (Brian, 2026-12-01). A $0 Apple intro on monthly now reads "3 days free", not "$0.00 first month". After this
+    build, starting or ending a promo in App Store Connect / Play Console
+    updates the paywall with no app build.
+  - **How:** `lib/purchases.ts` reads RevenueCat `defaultOption` phases on
+    Android (free / intro / full price); copy in new `lib/offerCopy.ts`
+    (tests `tests/offerCopy.test.mjs`); `paywallRenewalTerms` replaced by
+    `googlePlayRenewalTail`; dead `APP_STORE_PLANS` / `GOOGLE_PLAY_PLANS` removed.
+
 - **[2026-11-30] CODED: 18+ age check from the app store (California AB 1043 +
   Alabama HB 161, both start 2027-01-01). MUST ship before Jan 1, 2027.**
   - **What the reviewer sees:** on first launch, iPhone (iOS 26+) shows Apple's "share your age range" sheet; Android asks Google Play's Age Signals API (no prompt). If the store says

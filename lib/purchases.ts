@@ -33,6 +33,10 @@ export type PremiumPlanPricing = {
   introPriceString: string | null
   introCycles: number | null
   introPeriod: string | null
+  // Google Play only: the free-trial phase of the offer Google says this
+  // account is eligible for (null on iOS, where a free trial is introPrice 0).
+  freeTrialPeriod?: string | null
+  freeTrialCycles?: number | null
 }
 
 export type PremiumPricing = Partial<Record<PurchasePlan, PremiumPlanPricing>>
@@ -169,6 +173,24 @@ export async function getPremiumPricing(appUserID?: string | null): Promise<Prem
       if (!selectedPackage?.product?.priceString) continue
 
       const product = selectedPackage.product
+      // Google Play: read the live offer phases (free trial, discounted intro,
+      // full price) from the offer Google says this account can get, so the
+      // paywall follows whatever is set up in Play Console with no app build.
+      const option = Platform.OS === 'android' ? product.defaultOption : null
+      if (option) {
+        const free = option.freePhase
+        const intro = option.introPhase
+        pricing[plan] = {
+          priceString: option.fullPricePhase?.price?.formatted || product.priceString,
+          introPrice: intro ? intro.price.amountMicros / 1_000_000 : null,
+          introPriceString: intro?.price?.formatted || null,
+          introCycles: intro?.billingCycleCount ?? null,
+          introPeriod: intro?.billingPeriod?.iso8601 || null,
+          freeTrialPeriod: free?.billingPeriod?.iso8601 || null,
+          freeTrialCycles: free?.billingCycleCount ?? null,
+        }
+        continue
+      }
       pricing[plan] = {
         priceString: product.priceString,
         introPrice: typeof product.introPrice?.price === 'number' ? product.introPrice.price : null,

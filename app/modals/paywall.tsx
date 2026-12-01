@@ -11,9 +11,10 @@ import { getPremiumPricing, purchasePremium, restorePurchases } from '@/lib/purc
 import type { PremiumPricing, PurchasePlan } from '@/lib/purchases'
 import { colors, spacing } from '@/lib/theme'
 import {
+  googlePlayRenewalTail,
   isGooglePlayBuild,
-  paywallRenewalTerms,
 } from '@/lib/mobileStore'
+import { googlePlayMonthlyCopy, periodWords } from '@/lib/offerCopy'
 
 type PlanOption = {
   id: PurchasePlan
@@ -23,48 +24,12 @@ type PlanOption = {
   badge?: string
 }
 
-const APP_STORE_PLANS: PlanOption[] = [
-  {
-    id: 'monthly',
-    eyebrow: '// Monthly',
-    price: '$0.99 first month',
-    sub: 'Then $4.99/month until canceled. No free trial.',
-    badge: 'Intro offer',
-  },
-  {
-    id: 'yearly',
-    eyebrow: '// Yearly',
-    price: '$49.99/yr',
-    sub: '3 days free, then $49.99/year. Automatically renews unless canceled.',
-    badge: 'Best value',
-  },
-]
-
-// Apple intro period → words: "P3D" x1 → "3 days", "P1W" x1 → "1 week".
-function introLength(period: string | null | undefined, cycles: number | null | undefined) {
-  const match = /^P(\d+)([DWMY])$/.exec(String(period || ''))
-  if (!match) return null
-  const count = Number(match[1]) * Math.max(1, cycles || 1)
-  const unit = { D: 'day', W: 'week', M: 'month', Y: 'year' }[match[2] as 'D' | 'W' | 'M' | 'Y']
-  return `${count} ${unit}${count === 1 ? '' : 's'}`
-}
-
 // Yearly free trial as Apple reports it for this account (a $0 intro offer).
 // Before pricing loads, the App Store Connect setup (3 days, 2026-10-03).
 function yearlyTrialLength(yearly: PremiumPricing['yearly'], pricingLoaded: boolean) {
   if (!pricingLoaded || !yearly?.priceString) return '3 days'
-  return yearly.introPrice === 0 ? introLength(yearly.introPeriod, yearly.introCycles) : null
+  return yearly.introPrice === 0 ? periodWords(yearly.introPeriod, yearly.introCycles) : null
 }
-
-const GOOGLE_PLAY_PLANS: PlanOption[] = [
-  {
-    id: 'monthly',
-    eyebrow: '// Monthly',
-    price: '$0.99 first month',
-    sub: 'Start with 3 days free. Your introductory first month is $0.99, then renews at $4.99/month until canceled.',
-    badge: 'Intro offer',
-  },
-]
 
 const FEATURES = [
   'Live props, game lines, and best odds',
@@ -96,14 +61,19 @@ export default function PaywallScreen() {
   }, [user?.id])
 
   const plans = useMemo<PlanOption[]>(() => {
-    if (isGooglePlayBuild) return GOOGLE_PLAY_PLANS
+    if (isGooglePlayBuild) {
+      const copy = googlePlayMonthlyCopy(pricingLoaded ? pricing.monthly : undefined)
+      return [{ id: 'monthly', eyebrow: '// Monthly', price: copy.price, sub: copy.sub, badge: copy.badge }]
+    }
 
     const monthly = pricing.monthly
     const yearly = pricing.yearly
     const monthlyBasePrice = monthly?.priceString || '$4.99'
-    const monthlyIntroPrice = monthly?.introPriceString
-    const hasConfirmedMonthlyPrice = pricingLoaded && Boolean(monthly?.priceString)
-    const showIntroOffer = monthlyIntroPrice || !hasConfirmedMonthlyPrice
+    // Only Apple's live answer shows an offer; never a built-in one. A $0
+    // intro is a free trial, not a "first month" price.
+    const monthlyTrial = monthly?.introPrice === 0 ? periodWords(monthly.introPeriod, monthly.introCycles) : null
+    const monthlyIntroPrice = monthlyTrial ? null : monthly?.introPriceString
+    const showIntroOffer = Boolean(monthlyIntroPrice)
     const yearlyTrial = yearlyTrialLength(yearly, pricingLoaded)
 
     return [
@@ -111,12 +81,14 @@ export default function PaywallScreen() {
         id: 'monthly',
         eyebrow: '// Monthly',
         price: showIntroOffer
-          ? `${monthlyIntroPrice || '$0.99'} first month`
+          ? `${monthlyIntroPrice} first month`
           : `${monthlyBasePrice}/mo`,
-        sub: showIntroOffer
-          ? `Then ${monthlyBasePrice}/month until canceled. No free trial.`
-          : `${monthlyBasePrice}/month until canceled. No introductory offer or free trial is currently available for this Apple account.`,
-        badge: showIntroOffer ? 'Intro offer' : undefined,
+        sub: monthlyTrial
+          ? `${monthlyTrial} free, then ${monthlyBasePrice}/month. Automatically renews unless canceled.`
+          : showIntroOffer
+            ? `Then ${monthlyBasePrice}/month until canceled. No free trial.`
+            : `${monthlyBasePrice}/month until canceled.`,
+        badge: monthlyTrial ? 'Free trial' : showIntroOffer ? 'Intro offer' : undefined,
       },
       {
         id: 'yearly',
@@ -131,16 +103,19 @@ export default function PaywallScreen() {
   }, [pricing, pricingLoaded])
 
   const renewalTerms = useMemo(() => {
-    if (isGooglePlayBuild) return paywallRenewalTerms
+    if (isGooglePlayBuild) return `${googlePlayMonthlyCopy(pricingLoaded ? pricing.monthly : undefined).terms} ${googlePlayRenewalTail}`
     const monthlyBasePrice = pricing.monthly?.priceString || '$4.99'
-    const monthlyIntroPrice = pricing.monthly?.introPriceString
+    const monthlyTrial = pricing.monthly?.introPrice === 0 ? periodWords(pricing.monthly.introPeriod, pricing.monthly.introCycles) : null
+    const monthlyIntroPrice = monthlyTrial ? null : pricing.monthly?.introPriceString
     const yearlyPrice = pricing.yearly?.priceString || '$49.99'
     const yearlyTrial = yearlyTrialLength(pricing.yearly, pricingLoaded)
     const yearlyTerms = yearlyTrial
       ? `Eligible new yearly subscribers get ${yearlyTrial} free, then ${yearlyPrice} per year.`
       : `The yearly plan is ${yearlyPrice} per year.`
-    const monthlyTerms = monthlyIntroPrice || !pricingLoaded || !pricing.monthly?.priceString
-      ? `Eligible new monthly subscribers pay ${monthlyIntroPrice || '$0.99'} for the first month, then ${monthlyBasePrice} per month.`
+    const monthlyTerms = monthlyTrial
+      ? `Eligible new monthly subscribers get ${monthlyTrial} free, then ${monthlyBasePrice} per month.`
+      : monthlyIntroPrice
+      ? `Eligible new monthly subscribers pay ${monthlyIntroPrice} for the first month, then ${monthlyBasePrice} per month.`
       : `The monthly plan is ${monthlyBasePrice} per month.`
     return `${monthlyTerms} ${yearlyTerms} Subscriptions automatically renew unless auto-renew is turned off at least 24 hours before the end of the trial or current period. Your Apple account is charged when the purchase is confirmed (or when a free trial ends) and for renewal within 24 hours before the current period ends. Manage or cancel subscriptions in your Apple account settings. KingFish is intended for users 18+ where permitted by law.`
   }, [pricing, pricingLoaded])
