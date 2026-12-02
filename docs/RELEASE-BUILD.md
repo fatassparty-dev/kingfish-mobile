@@ -127,6 +127,22 @@ cd /Users/briandelancey/Developer/KingFishBetsLLC/kingfish-mobile/ios && export 
 
 Ends with `** ARCHIVE SUCCEEDED **`.
 
+## 1b. Put the entitlements back before export (2026-12-02)
+
+The unsigned archive carries NO entitlements, and export keeps only what is
+already on the archived app. Every build through 1.1.5 (46) shipped without
+any, so the 18+ age check (needs `com.apple.developer.declared-age-range`)
+silently let everyone in on 46. Before exporting, ad-hoc sign the archived app
+with just the age-range key:
+
+```bash
+cd ~/Developer/KingFishBetsLLC/builds && printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' '<plist version="1.0"><dict><key>com.apple.developer.declared-age-range</key><true/></dict></plist>' > age.entitlements && codesign --force -s - --entitlements age.entitlements KingFishBets-<VERSION>.xcarchive/Products/Applications/KingFishBets.app
+```
+
+After export, unzip the `.ipa` and run `codesign -d --entitlements -` on
+`Payload/KingFishBets.app`: it must list `declared-age-range`. (Push,
+`aps-environment`, is left out on purpose: it has never shipped.)
+
 ## 2. Export the signed .ipa
 
 ```bash
