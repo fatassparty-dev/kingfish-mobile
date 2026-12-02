@@ -90,6 +90,17 @@ shipped — Transporter then rejects the upload with a 409.
 project. Adding a JS-only import of a package already in `Podfile.lock` does not
 require it.
 
+**CocoaPods is frozen (from 2026-12-02).** CocoaPods' public repo goes read-only
+that day, so no new library versions are published there. This doesn't affect
+our builds: `pod install` keeps working with the versions we already use, including
+RevenueCat (`react-native-purchases` 9.15.2). **Do not upgrade
+`react-native-purchases` to v12+**, because v12 requires Swift Package Manager and
+Expo's SPM support is still in preview. RevenueCat's advice for Expo apps
+(email, 2026-11-25) is to stay on CocoaPods with v11 or lower. Only migrate once
+RevenueCat publishes an Expo path in https://rev.cat/react-native-spm-migration.
+Other native pods (Sentry, Expo modules) work the same way: what's already
+installed keeps building.
+
 ## 1. Archive (unsigned)
 
 ```bash
@@ -172,8 +183,8 @@ it in and the build is empty of your changes.
 | Same phase fails, `EPERM ... main.jsbundle` | Missing `ENABLE_USER_SCRIPT_SANDBOXING=NO` |
 | `ExpoFileSystem_privacy.bundle/PrivacyInfo.xcprivacy` is missing | `node_modules` and the ignored Pods project are out of sync; run `pod install` from `ios/` and rebuild |
 | Transporter 409 / build must be higher than a previously uploaded build | `ios/` version drift or reuse of an older build number — see step 0 and increment beyond every App Store Connect upload, including superseded builds |
+| `AgeRangeModule.swift: error: task or actor-isolated value cannot be sent` (ExpoAgeRange) | expo-age-range 0.2.x declares Swift 6 and Xcode 26.6 rejects one line. `ios/Podfile` post_install sets that pod's `SWIFT_VERSION` to 5.0; if `ios/` is regenerated, re-add that block and run `pod install` (2026-12-01) |
 | Metro says `Bundled N modules` and then fails | Bundling succeeded; the failure is after it. Not your JS. |
 
 Clearing DerivedData is **not** a fix for any of the above. It costs 15 minutes
 of full rebuild and changes nothing.
-| `AgeRangeModule.swift: error: task or actor-isolated value cannot be sent` (ExpoAgeRange) | expo-age-range 0.2.x declares Swift 6 and Xcode 26.6 rejects one line. `ios/Podfile` post_install sets that pod's `SWIFT_VERSION` to 5.0; if `ios/` is regenerated, re-add that block and run `pod install` (2026-12-01) |
