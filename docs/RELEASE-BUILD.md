@@ -176,3 +176,4 @@ it in and the build is empty of your changes.
 
 Clearing DerivedData is **not** a fix for any of the above. It costs 15 minutes
 of full rebuild and changes nothing.
+| `AgeRangeModule.swift: error: task or actor-isolated value cannot be sent` (ExpoAgeRange) | expo-age-range 0.2.x declares Swift 6 and Xcode 26.6 rejects one line. `ios/Podfile` post_install sets that pod's `SWIFT_VERSION` to 5.0; if `ios/` is regenerated, re-add that block and run `pod install` (2026-12-01) |
