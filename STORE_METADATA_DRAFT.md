@@ -15,10 +15,11 @@ Props & Odds Analytics
 
 ## Promotional Text
 
-Football is back! Get KingFish projections, live odds, matchup tools, and player
-props for $0.99 your first month, then $4.99/month. Eligible new subscribers.
+KingFish projections, live odds, matchup tools, and player props for NFL, NBA,
+NHL, and college games. Find the edge before you bet.
 
-Apple has no free trial. Do not reuse Google Play or web trial language here.
+(Updated 2026-12-03: the $0.99 first-month offer ended on every platform. Don't
+name an intro price here; the store shows any live offer itself.)
 
 ## What's New — iOS 1.0.10
 

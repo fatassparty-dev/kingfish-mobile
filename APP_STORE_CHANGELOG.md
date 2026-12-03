@@ -22,7 +22,7 @@ data* it didn't know about before.
 
 ---
 
-## 🟡 1.1.5 (iOS 46, Android vc 14) — SUBMITTED 2026-12-02: iOS to App Review (manual release), Android to Play production review
+## 🟢 1.1.5 (iOS 46, Android vc 14) — iOS APPROVED 2026-12-03 (manual release, Brian releases); Android APPROVED + published 2026-12-02
 
 - **[2026-12-01] CODED: UFC tab on the dashboard.**
   - **What the reviewer sees:** a new "UFC" sport tab (when turned on in HQ):
