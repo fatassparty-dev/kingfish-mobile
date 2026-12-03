@@ -22,6 +22,17 @@ data* it didn't know about before.
 
 ---
 
+## 🔵 Next build (after 1.1.5) — not built yet. Note: build 47 was archived BEFORE these changes, so 47 does not carry them.
+
+- **[2026-12-03] CODED: copy buttons are now the standard copy icon.**
+  - **What the reviewer sees:** on a player profile and at the top of each
+    cheat sheet, the gold "COPY" text pill is replaced by the familiar copy
+    icon (two overlapping squares). Tapping it copies the same image as
+    before and the icon briefly turns into a green checkmark. VoiceOver reads
+    "Copy player card image" / "Copy cheat sheet image".
+  - **Why:** the pill looked out of place; the icon is what people expect.
+  - Files: `components/CopyIconButton.tsx` (new), `components/dashboard/PlayerProfileModal.tsx`, `app/(tabs)/cheat-sheets.tsx`. Website matched in kingfish-bets.
+
 ## 🟢 1.1.5 (iOS 46, Android vc 14) — iOS APPROVED 2026-12-03 (manual release, Brian releases); Android APPROVED + published 2026-12-02
 
 - **[2026-12-01] CODED: UFC tab on the dashboard.**

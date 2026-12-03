@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query'
 import { router, useLocalSearchParams, type Href } from 'expo-router'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
+import { CopyIconButton } from '@/components/CopyIconButton'
 import { NbaSheet, NBA_SHEETS, type NbaSheetKey } from '@/components/NbaSheet'
 import { NhlSheet, NHL_SHEETS, type NhlSheetKey } from '@/components/NhlSheet'
 import { NcaaSheet, NCAA_SHEETS, type NcaaSheetKey } from '@/components/NcaaSheet'
@@ -3031,11 +3032,7 @@ export default function CheatSheetsScreen() {
                 <AppText style={styles.reportTitle}>{activeSheet.label}</AppText>
               </View>
               {shareTable ? (
-                <Pressable onPress={shareSheet} disabled={copyState === 'copying'} style={styles.shareButton}>
-                  <AppText style={styles.shareButtonText}>
-                    {copyState === 'copied' ? 'Copied' : copyState === 'copying' ? '...' : 'Copy'}
-                  </AppText>
-                </Pressable>
+                <CopyIconButton onPress={shareSheet} state={copyState} label="Copy cheat sheet image" />
               ) : null}
             </View>
             {!isTdSheet ? (
@@ -4400,8 +4397,6 @@ const styles = StyleSheet.create({
   reportTitleWrap: { flex: 1, minWidth: 0 },
   reportTitle: { marginTop: 4, fontSize: 28, lineHeight: 31, fontWeight: '900' },
   reportDate: { color: colors.textSecondary, fontWeight: '900', lineHeight: 18, fontSize: 12, marginTop: spacing.sm },
-  shareButton: { borderWidth: 1, borderColor: 'rgba(198,145,50,.38)', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 7, marginTop: 2 },
-  shareButtonText: { color: colors.gold, fontSize: 10, fontWeight: '900' },
   reportCopy: { marginTop: spacing.sm, marginBottom: spacing.md },
   loading: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
   errorText: { color: colors.red, marginTop: spacing.sm },

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { captureRef } from 'react-native-view-shot'
 import { Button } from '@/components/Button'
 import { Card } from '@/components/Card'
+import { CopyIconButton } from '@/components/CopyIconButton'
 import { AppText } from '@/components/Text'
 import { fmtOdds } from '@/lib/format'
 import { kingfishFetch } from '@/lib/api'
@@ -565,11 +566,7 @@ export function PlayerProfileModal({ playerName, sport, marketContext, context =
             </View>
             <View style={styles.headerActions}>
               {propFocus && query.data && !isFantasyProfile ? (
-                <Pressable onPress={copyShareCard} disabled={!canCopyShareCard || copyState === 'copying'} style={styles.shareButton}>
-                  <AppText variant="mono" style={styles.shareButtonText}>
-                    {copyState === 'copying' ? 'Copying' : copyState === 'copied' ? 'Copied' : 'Copy'}
-                  </AppText>
-                </Pressable>
+                <CopyIconButton onPress={copyShareCard} state={copyState} disabled={!canCopyShareCard} label="Copy player card image" />
               ) : null}
               <Pressable onPress={onClose} style={styles.closeButton}>
                 <AppText style={styles.closeText}>x</AppText>
@@ -989,20 +986,6 @@ const styles = StyleSheet.create({
   headerActions: {
     alignItems: 'flex-end',
     gap: spacing.sm,
-  },
-  shareButton: {
-    borderWidth: 1,
-    borderColor: 'rgba(198,145,50,.32)',
-    borderRadius: 10,
-    backgroundColor: 'rgba(198,145,50,.12)',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  shareButtonText: {
-    color: colors.gold,
-    fontSize: 10,
-    fontWeight: '900',
-    textTransform: 'uppercase',
   },
   closeButton: {
     width: 36,
